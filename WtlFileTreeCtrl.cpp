@@ -45,6 +45,13 @@ static bool IsRemoteDrivePath(LPCTSTR path)
 	return false;
 }
 
+static bool PathLooksLikeFolder(LPCTSTR p)
+{
+	if (!p) return false;
+	size_t len = _tcslen(p);
+	return (len > 0 && p[len - 1] == _T('\\'));
+}
+
 ////////////////////////////// Implementation of CSystemImageList /////////////////////////////////
 
 CSystemImageList::CSystemImageList()
@@ -327,14 +334,28 @@ int CWtlFileTreeCtrl::GetIconIndex(HTREEITEM hItem) {
 		return -1;
 }
 
-int CWtlFileTreeCtrl::GetIconIndex(const CUTL_BUFFER sFilename) {
-	// Retreive the icon index for a specified file/folder
-	SHFILEINFO sfi;
+int CWtlFileTreeCtrl::GetIconIndex(const CUTL_BUFFER sFilename)
+{
+    SHFILEINFO sfi;
+    ZeroMemory(&sfi, sizeof(SHFILEINFO));
 
-	ZeroMemory(&sfi, sizeof(SHFILEINFO));
-	if(SHGetFileInfo(sFilename.GetSafe(), 0, &sfi, sizeof(SHFILEINFO), SHGFI_SYSICONINDEX | SHGFI_SMALLICON) == 0)
-		return -1;
-	return sfi.iIcon;
+    const bool isRemote = IsRemoteDrivePath(sFilename.GetSafe());
+
+    UINT  flags = SHGFI_SYSICONINDEX | SHGFI_SMALLICON;
+    DWORD attrs = 0;
+
+    if (isRemote)
+    {
+        flags |= SHGFI_USEFILEATTRIBUTES; // 実体アクセス回避 [3]
+        attrs = PathLooksLikeFolder(sFilename.GetSafe())
+              ? FILE_ATTRIBUTE_DIRECTORY
+              : FILE_ATTRIBUTE_NORMAL;
+    }
+
+    if (SHGetFileInfo(sFilename.GetSafe(), attrs, &sfi, sizeof(SHFILEINFO), flags) == 0)
+        return -1;
+
+    return sfi.iIcon;
 }
 
 int CWtlFileTreeCtrl::GetIconIndex(LPITEMIDLIST lpPIDL) {
