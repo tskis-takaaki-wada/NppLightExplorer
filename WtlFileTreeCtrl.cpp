@@ -380,7 +380,11 @@ HTREEITEM CWtlFileTreeCtrl::InsertTreeItem(LPCTSTR sFile, LPCTSTR sPath, HTREEIT
 
 	if (isFolder && fullPath[fullPath.Len() - 1] != _T('\\')) fullPath += _T("\\");
 
-	int nIconIndex, nSelIconIndex;
+	// ★リモートドライブ判定（すでに追加済みの IsRemoteDrivePath を利用）
+	const bool isRemote = IsRemoteDrivePath(fullPath.GetSafe());
+
+	int nIconIndex = -1;
+	int nSelIconIndex = -1;
 
 	if (!isFolder && !m_useSystemIcons) {
 		if (m_nDefaultLeaveIcon == -1) 
@@ -391,7 +395,12 @@ HTREEITEM CWtlFileTreeCtrl::InsertTreeItem(LPCTSTR sFile, LPCTSTR sPath, HTREEIT
 	}
 	else {
 		nIconIndex		= GetIconIndex(fullPath); 
-		nSelIconIndex	= GetSelIconIndex(fullPath);
+
+		// ★ここが“選択アイコン同一化”
+		if (isRemote)
+			nSelIconIndex = nIconIndex;       // リモートは同一（2回目の取得をやめる）
+		else
+			nSelIconIndex = GetSelIconIndex(fullPath);
 	}
 
 	if( nIconIndex == -1 || nSelIconIndex == -1 ) {
