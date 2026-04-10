@@ -7,7 +7,7 @@ Copyright (c) 2003 by iLYA Solnyshkin.
 E-mail: isolnyshkin@yahoo.com 
 All rights reserved.
 
-Modified by Jose J Sanjosé 
+Modified by Jose J Sanjosãƒ»
 E-mail: dengGB.balandro@gmail.com
 */
 #if !defined( WTL_FILETREECTRL_H__)
@@ -244,6 +244,9 @@ protected:
 	int					m_actionState;
 
 	bool				m_useSystemIcons;
+	bool m_remoteUseFileAttributes = true;
+	bool m_remoteDisableOverlays = true;
+	bool m_remoteSameSelectedIcon = true;
 
 	CUTL_BUFFER			m_iniFilePath;
 

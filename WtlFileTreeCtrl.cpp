@@ -99,6 +99,11 @@ BOOL CWtlFileTreeCtrl::SubclassWindow(lightExplorerDlg* ownerDockingDlgInterface
 
 		m_useSystemIcons = confIni.LoadInt(_T("LightExplorer"), _T("useSystemIcons"), 1) ? true : false;
 
+		// ★追加：リモート最適化の設定（デフォルトはすべてON）
+		m_remoteUseFileAttributes = confIni.LoadInt(_T("Performance"), _T("remoteUseFileAttributes"), 1) ? true : false;
+		m_remoteDisableOverlays = confIni.LoadInt(_T("Performance"), _T("remoteDisableOverlays"), 1) ? true : false;
+		m_remoteSameSelectedIcon = confIni.LoadInt(_T("Performance"), _T("remoteSameSelectedIcon"), 1) ? true : false;
+
 		PostMessage(WM_POPULATE_TREE);
 	}
 	return bRet;
@@ -336,26 +341,27 @@ int CWtlFileTreeCtrl::GetIconIndex(HTREEITEM hItem) {
 
 int CWtlFileTreeCtrl::GetIconIndex(const CUTL_BUFFER sFilename)
 {
-    SHFILEINFO sfi;
-    ZeroMemory(&sfi, sizeof(SHFILEINFO));
+	SHFILEINFO sfi;
+	ZeroMemory(&sfi, sizeof(SHFILEINFO));
 
-    const bool isRemote = IsRemoteDrivePath(sFilename.GetSafe());
+	const bool isRemote = IsRemoteDrivePath(sFilename.GetSafe());
 
-    UINT  flags = SHGFI_SYSICONINDEX | SHGFI_SMALLICON;
-    DWORD attrs = 0;
+	UINT  flags = SHGFI_SYSICONINDEX | SHGFI_SMALLICON;
+	DWORD attrs = 0;
 
-    if (isRemote)
-    {
-        flags |= SHGFI_USEFILEATTRIBUTES; // 実体アクセス回避 [3]
-        attrs = PathLooksLikeFolder(sFilename.GetSafe())
-              ? FILE_ATTRIBUTE_DIRECTORY
-              : FILE_ATTRIBUTE_NORMAL;
-    }
+	// ★設定ONのときだけ USEFILEATTRIBUTES を付ける
+	if (isRemote && m_remoteUseFileAttributes)
+	{
+		flags |= SHGFI_USEFILEATTRIBUTES;  // ←上書きではなくOR（バグ修正）[3](https://deepwiki.com/notepad-plus-plus/nppPluginList/2.1-64-bit-plugin-catalog)
+		attrs = PathLooksLikeFolder(sFilename.GetSafe())
+			? FILE_ATTRIBUTE_DIRECTORY
+			: FILE_ATTRIBUTE_NORMAL;
+	}
 
-    if (SHGetFileInfo(sFilename.GetSafe(), attrs, &sfi, sizeof(SHFILEINFO), flags) == 0)
-        return -1;
+	if (SHGetFileInfo(sFilename.GetSafe(), attrs, &sfi, sizeof(SHFILEINFO), flags) == 0)
+		return -1;
 
-    return sfi.iIcon;
+	return sfi.iIcon;
 }
 
 int CWtlFileTreeCtrl::GetIconIndex(LPITEMIDLIST lpPIDL) {
@@ -418,8 +424,8 @@ HTREEITEM CWtlFileTreeCtrl::InsertTreeItem(LPCTSTR sFile, LPCTSTR sPath, HTREEIT
 		nIconIndex		= GetIconIndex(fullPath); 
 
 		// ★ここが“選択アイコン同一化”
-		if (isRemote)
-			nSelIconIndex = nIconIndex;       // リモートは同一（2回目の取得をやめる）
+		if (isRemote && m_remoteSameSelectedIcon)
+			nSelIconIndex = nIconIndex;
 		else
 			nSelIconIndex = GetSelIconIndex(fullPath);
 	}
@@ -450,8 +456,8 @@ HTREEITEM CWtlFileTreeCtrl::InsertTreeItem(LPCTSTR sFile, LPCTSTR sPath, HTREEIT
 
 	HTREEITEM hItem = InsertItem(&tvis);
 
-	// ★ ネットワークドライブではオーバーレイを無効化
-	if (!IsRemoteDrivePath(sPath))
+	// 既存の「ネットワークドライブではオーバーレイを無効化」
+	if (!(isRemote && m_remoteDisableOverlays))
 	{
 		int iOverlayImage;
 		if (iOverlayImage = GetOverlayIcon(sPath, isFolder))
@@ -2266,7 +2272,7 @@ void CWtlFileTreeCtrl::LoadFavorites() {
 			tvis.item.pszText			= (LPTSTR)UTL_Null(entry);
 			tvis.item.iImage			= GetIconIndex(pCii->getTag());
 			tvis.item.iSelectedImage	= GetSelIconIndex(pCii->getTag());
-			tvis.item.cChildren			= false;
+			tvis.item.cChildren			= true;
 			tvis.item.lParam			= (LPARAM)pCii;
 
 			HTREEITEM hItem = InsertItem(&tvis);
@@ -2453,7 +2459,7 @@ BOOL CALLBACK FavoritesFolderNameDlgProc(HWND hDlg, UINT message, WPARAM wParam,
 							tvis.item.pszText			= (LPTSTR)pCii->getDisplayString();
 							tvis.item.iImage			= ownerDlg->GetIconIndex(pCii->getTag());
 							tvis.item.iSelectedImage	= ownerDlg->GetSelIconIndex(pCii->getTag());
-							tvis.item.cChildren			= false;
+							tvis.item.cChildren			= true;
 							tvis.item.lParam			= (LPARAM)pCii;
 
 							HTREEITEM hItem = ownerDlg->InsertItem(&tvis);
