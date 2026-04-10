@@ -7,7 +7,7 @@ Copyright (c) 2003 by iLYA Solnyshkin.
 E-mail: isolnyshkin@yahoo.com 
 All rights reserved.
 
-Modified by Jose J Sanjos�E
+Modified by Jose J Sanjos・
 E-mail: dengGB.balandro@gmail.com
 */
 
@@ -24,6 +24,26 @@ E-mail: dengGB.balandro@gmail.com
 #define MAX_ID 10000
 
 int CSystemImageList::m_nRefCount = 0;
+
+// ネットワーク(リモート)ドライブ/UNC かどうか判定
+static bool IsRemoteDrivePath(LPCTSTR path)
+{
+	if (!path || !path[0])
+		return false;
+
+	// UNC パス (\\server\share\...) はネットワーク扱い
+	if (path[0] == _T('\\') && path[1] == _T('\\'))
+		return true;
+
+	// ドライブレター形式 (X:\...) の場合
+	if (path[1] == _T(':'))
+	{
+		TCHAR root[4] = { path[0], _T(':'), _T('\\'), _T('\0') };
+		return GetDriveType(root) == DRIVE_REMOTE;
+	}
+
+	return false;
+}
 
 ////////////////////////////// Implementation of CSystemImageList /////////////////////////////////
 
@@ -400,11 +420,13 @@ HTREEITEM CWtlFileTreeCtrl::InsertTreeItem(LPCTSTR sFile, LPCTSTR sPath, HTREEIT
 
 	HTREEITEM hItem = InsertItem(&tvis);
 
-	// Let's find the overlay icon (if there is one)
-	int iOverlayImage;
-
-	if (iOverlayImage = GetOverlayIcon(sPath, isFolder))
-		SetItemState(hItem, INDEXTOOVERLAYMASK(iOverlayImage), TVIS_OVERLAYMASK);
+	// ★ ネットワークドライブではオーバーレイを無効化
+	if (!IsRemoteDrivePath(sPath))
+	{
+		int iOverlayImage;
+		if (iOverlayImage = GetOverlayIcon(sPath, isFolder))
+			SetItemState(hItem, INDEXTOOVERLAYMASK(iOverlayImage), TVIS_OVERLAYMASK);
+	}
 
 	return hItem;
 }
@@ -579,6 +601,11 @@ void CWtlFileTreeCtrl::DisplayPath(LPCTSTR folder, HTREEITEM parentItem) {
 
 	// sort folders data before inserting it: we don't need to do this with NTFS systems
 	QuickSortItems(&vFolderList, 0, (INT)vFolderList.size() - 1);
+
+
+	// ★ 追加：大量挿入中は描画停止
+	SetRedraw(FALSE);
+
 	for (size_t i = 0; i < vFolderList.size(); i++) 
 		InsertTreeItem((LPTSTR)vFolderList[i].name.GetSafe(), (LPCTSTR)(LPTSTR)vFolderList[i].iterator, parentItem, true);
 
@@ -599,6 +626,11 @@ void CWtlFileTreeCtrl::DisplayPath(LPCTSTR folder, HTREEITEM parentItem) {
 	QuickSortItems(&vFilesList, 0, (INT)vFilesList.size() - 1);
 	for (size_t j = 0; j < vFilesList.size(); j++) 
 		InsertTreeItem((LPTSTR)vFilesList[j].name.GetSafe(), (LPCTSTR)(LPTSTR)vFilesList[j].iterator, parentItem, false);
+
+	// ★ 追加：描画再開
+	SetRedraw(TRUE);
+	Invalidate();
+	UpdateWindow();
 }
 
 void CWtlFileTreeCtrl::QuickSortItems(std::vector<tItemList>* vList, INT d, INT h) {
@@ -1469,7 +1501,7 @@ BOOL CWtlFileTreeCtrl::OnRClickItem(int idCtrl, LPNMHDR pnmh, BOOL& bHandled, BO
 				case ADD_TO_FAVORITES:
 				case EDIT_FAVORITE_FOLDER_NAME:
 					AddEditFavoriteFolderName();
-					SaveFavorites(); // ���_�C�A���OOK/�L�����Z���Ɋւ�炸�A�����Favorites��ۑ�
+					SaveFavorites(); // ★ダイアログOK/キャンセルに関わらず、現状のFavoritesを保存
 					break;
 
 				case GET_PROPERTIES:
