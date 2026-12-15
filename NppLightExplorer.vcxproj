@@ -103,6 +103,11 @@
     </ClCompile>
     <ClCompile Include="SysMsg.cpp" />
     <ClCompile Include="utils.cpp" />
+    <ClCompile Include="utils_buffer.cpp" />
+    <ClCompile Include="utils_date.cpp" />
+    <ClCompile Include="utils_ini.cpp" />
+    <ClCompile Include="utils_parse.cpp" />
+    <ClCompile Include="utils_path.cpp" />
     <ClCompile Include="WtlFileTreeCtrl.cpp" />
   </ItemGroup>
   <ItemGroup>
