@@ -47,6 +47,13 @@ msbuild NppLightExplorer.sln /p:Configuration=Release /p:Platform=x64
 - 構成は `Debug` / `Release`、プラットフォームは `Win32` / `x64` です。
 - 出力先は `plugins\LightExplorer.dll` です（`plugins/` は Git の管理対象外です）。
 - 配布用の DLL（Release ビルド）は、`dist\win32\` と `dist\x64\` に置いてあります。
+  次のスクリプトで、Win32 版と x64 版を再ビルドして `dist\` を更新できます（機種の検証付き）。
+
+  ```
+  powershell -ExecutionPolicy Bypass -File scripts\build-dist.ps1
+  ```
+
+  DLL はビルドのたびにバイナリが変わるため、コードを変更したときだけ実行してコミットしてください。
 - 中間ファイルは `tmp\` に出力されます。
 - Notepad++ のバージョンに合わせて、Win32 と x64 のどちらかを選んでください。
 
