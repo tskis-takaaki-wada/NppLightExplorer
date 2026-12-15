@@ -53,7 +53,8 @@ msbuild NppLightExplorer.sln /p:Configuration=Release /p:Platform=x64
   powershell -ExecutionPolicy Bypass -File scripts\build-dist.ps1
   ```
 
-  DLL はビルドのたびにバイナリが変わるため、コードを変更したときだけ実行してコミットしてください。
+  リンカーに `/Brepro` を指定しているため、同じソースからは同じ DLL が作られます。
+  ソースを変更したときに実行して、`dist\` の変更をコミットしてください。
 - 中間ファイルは `tmp\` に出力されます。
 - Notepad++ のバージョンに合わせて、Win32 と x64 のどちらかを選んでください。
 

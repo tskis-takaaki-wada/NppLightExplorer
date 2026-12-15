@@ -24,8 +24,9 @@ $targets = @(
 
 foreach ($t in $targets) {
     Write-Host "=== Release|$($t.Platform)"
-    $log = Join-Path $env:TEMP "build-dist-$($t.Platform).log"
-    if (Test-Path $log) { Remove-Item $log }
+    # Log goes to tmp\ (git-ignored). The MSBuild file logger overwrites it on each run.
+    New-Item -ItemType Directory -Force (Join-Path $root 'tmp') | Out-Null
+    $log = Join-Path $root "tmp\build-dist-$($t.Platform).log"
 
     & $msbuild NppLightExplorer.sln /t:Rebuild /p:Configuration=Release /p:Platform=$($t.Platform) `
         /nologo /v:q "/flp:errorsonly;logfile=$log" | Out-Null

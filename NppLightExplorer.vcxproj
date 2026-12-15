@@ -69,6 +69,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <ImportLibrary>$(OutDir)NppLightExplorer.lib</ImportLibrary>
+      <!-- 同じソースから同じバイナリを作る（タイムスタンプ等を内容から決める） -->
+      <AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
