@@ -29,3 +29,10 @@ Win32/
 # Linker by-products
 *.exp
 *.lib
+
+# Build output directory (distributable DLLs are kept in dist/)
+plugins/
+
+# Distributable binaries (Release builds only)
+!dist/
+!dist/**
