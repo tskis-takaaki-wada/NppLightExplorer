@@ -109,6 +109,11 @@
     <ClCompile Include="utils_parse.cpp" />
     <ClCompile Include="utils_path.cpp" />
     <ClCompile Include="WtlFileTreeCtrl.cpp" />
+    <ClCompile Include="WtlFileTreeCtrl_Commands.cpp" />
+    <ClCompile Include="WtlFileTreeCtrl_ContextMenu.cpp" />
+    <ClCompile Include="WtlFileTreeCtrl_Favorites.cpp" />
+    <ClCompile Include="WtlFileTreeCtrl_Network.cpp" />
+    <ClCompile Include="WtlFileTreeCtrl_Shell.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DockingFeature\Docking.h" />
