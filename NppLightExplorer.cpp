@@ -63,6 +63,13 @@
 //	UNICODE update made by Jugoslav Dujic
 //
 //  utils.h					21.03.2009	Changed UTL_memmove to use wmemmove
+//
+//  For version 3.0
+//
+//  *.vcxproj				15.12.2026	Removed ANSI configurations; Debug/Release x Win32/x64 only
+//  utils.cpp				15.12.2026	Split by class (utils_*.cpp)
+//  WtlFileTreeCtrl.cpp		15.12.2026	Split by feature (WtlFileTreeCtrl_*.cpp)
+//  FileTreeCtrl.*, TreeCtrl.h	15.12.2026	Removed unused sources
 
 #include "stdafx.h"
 #include "PluginInterface.h"

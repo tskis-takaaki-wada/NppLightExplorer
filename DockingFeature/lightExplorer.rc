@@ -55,7 +55,7 @@ BEGIN
     GROUPBOX        "Menu entries",IDC_STATIC,7,94,255,55
     LTEXT           "eMail:",IDC_STATIC,12,65,21,9
     LTEXT           "Light Explorer ...\t\tToggle the light explorer pane visibility\n\t\t\t\t(ALT + A)",IDC_STATIC,15,109,239,19
-    CTEXT           "LightExplorer UNICODE Plugin for Notepad++                    v2.0",IDC_STATIC,7,7,257,17,SS_CENTERIMAGE,WS_EX_DLGMODALFRAME | WS_EX_TRANSPARENT
+    CTEXT           "LightExplorer UNICODE Plugin for Notepad++                    v3.0",IDC_STATIC,7,7,257,17,SS_CENTERIMAGE,WS_EX_DLGMODALFRAME | WS_EX_TRANSPARENT
     LTEXT           "URL:",IDC_STATIC,12,80,21,9
     LTEXT           "http://sourceforge.net/projects/npp-plugins",IDC_NPP_PLUGINS_URL,94,80,147,8
     LTEXT           "Help ...\t\t\t\tShows this help dialog",IDC_STATIC,15,134,239,12
@@ -136,8 +136,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2,0,0,0
- PRODUCTVERSION 2,0,0,0
+ FILEVERSION 3,0,0,0
+ PRODUCTVERSION 3,0,0,0
  FILEFLAGSMASK 0x17L
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -153,12 +153,12 @@ BEGIN
         BLOCK "0c0a04b0"
         BEGIN
             VALUE "FileDescription", "lightExplorer"
-            VALUE "FileVersion", "2, 0, 0, 0"
+            VALUE "FileVersion", "3, 0, 0, 0"
             VALUE "InternalName", "lightExplorer"
             VALUE "LegalCopyright", "Copyright (C) 2007"
             VALUE "OriginalFilename", "lightExplorer.rc"
             VALUE "ProductName", " lightExplorer"
-            VALUE "ProductVersion", "2, 0, 0, 0"
+            VALUE "ProductVersion", "3, 0, 0, 0"
         END
     END
     BLOCK "VarFileInfo"
